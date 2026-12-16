@@ -1,0 +1,16 @@
+\runtimes
+\Microsoft.Web.WebView2.Core.dll
+\Microsoft.Web.WebView2.WinForms.dll
+\version.txt
+\YoungBokC-사용가이드.png
+\YoungBokC.exe
+\YoungBokC.exe.config
+\runtimes\win-arm64
+\runtimes\win-x64
+\runtimes\win-x86
+\runtimes\win-arm64\native
+\runtimes\win-arm64\native\WebView2Loader.dll
+\runtimes\win-x64\native
+\runtimes\win-x64\native\WebView2Loader.dll
+\runtimes\win-x86\native
+\runtimes\win-x86\native\WebView2Loader.dll
