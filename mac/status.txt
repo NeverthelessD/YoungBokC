@@ -1,0 +1,12 @@
+build=ok
+smoke=ok
+version=1.0.0
+update_sha256=e0664acd8b0175ddf2c926fc67d88e22e67b264416ab91710f0b4e196b1c9b33
+screens=ok smoke=ok title=영복교회 결석보고서 download=ok
+launch=ok
+reopen=ok
+reopen-handler=ok
+quit=ok
+after-force-quit=ok
+update-relaunch=ok
+commit=3cb3de7a30dddf773f380670725eb59d2849552d

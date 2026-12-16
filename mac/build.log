@@ -1,0 +1,16 @@
+app/shell/main.swift:193:9: warning: result of 'try?' is unused [#no-usage]
+191 |             throw error
+192 |         }
+193 |         try? run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", cur.path])
+    |         `- warning: result of 'try?' is unused [#no-usage]
+194 |     }
+195 | 
+app/shell/main.swift:193:9: warning: result of 'try?' is unused [#no-usage]
+191 |             throw error
+192 |         }
+193 |         try? run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", cur.path])
+    |         `- warning: result of 'try?' is unused [#no-usage]
+194 |     }
+195 | 
+build/mac/YoungBokC.app: replacing existing signature
+built build/mac/YoungBokC.app (1.0.0)
