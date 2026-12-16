@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1F6F5C; --green-dark: #15503F; --admin: #17332B;
+    --ground: #F2F4F1; --ink: #17231F; --muted: #4D5A55; --line: #E1E6E2;
+    --soft: #F5F7F5; --ok-bg: #E3F1EA; --warn: #8A4300; --warn-bg: #FDF1E3; --amber: #F2C48D;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); font-family: 'IBM Plex Sans KR', system-ui, -apple-system, sans-serif; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  a { color: var(--green); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* 상단 초록 영역 */
+  .band { background: var(--green); color: #fff; }
+  .band.admin { background: var(--admin); }
+  .band .wrap { padding-top: 18px; padding-bottom: 30px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+  .brand { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.16); border-radius: 99px; padding: 4px 10px; }
+  .topnav { display: flex; gap: 4px; }
+  .topnav button { border: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+  .topnav button.on { background: rgba(255,255,255,.18); font-weight: 700; }
+  .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .hero-left { position: relative; }
+  .kicker { font-size: 15px; font-weight: 500; opacity: .9; }
+  .weeknav { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .round { width: 44px; height: 44px; flex-shrink: 0; border-radius: 99px; border: 0; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; }
+  .round:disabled { opacity: .35; }
+  .weekbtn { min-height: 44px; border: 0; background: transparent; color: #fff; font-size: 40px; font-weight: 700; letter-spacing: -.6px; display: flex; align-items: center; gap: 6px; padding: 0 4px; }
+  .menu { position: absolute; top: 100%; left: 0; width: 360px; max-width: calc(100vw - 32px); max-height: 360px; overflow: auto; background: #fff; color: var(--ink); border-radius: 16px; box-shadow: 0 16px 40px rgba(10,30,22,.28); padding: 8px; z-index: 30; margin-top: 6px; }
+  .menu-title { font-size: 12px; font-weight: 700; color: var(--muted); padding: 8px 12px 6px; }
+  .menu button { width: 100%; min-height: 44px; border: 0; border-radius: 10px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 500; color: var(--ink); background: transparent; }
+  .menu button.on { background: var(--ok-bg); font-weight: 700; }
+  .menu .cnt { font-size: 13px; font-weight: 700; color: var(--warn); }
+  .menu .cnt.full { color: var(--green-dark); }
+  .progress { min-width: 280px; flex: 0 1 360px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font-size: 15px; font-weight: 500; }
+  .progress-top b { font-size: 28px; font-weight: 700; }
+  .progress-top b span { font-size: 16px; font-weight: 500; opacity: .85; }
+  .segs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .seg { height: 10px; border-radius: 99px; background: rgba(255,255,255,.28); }
+  .seg.on { background: #fff; }
+  .subline { display: none; font-size: 14px; font-weight: 600; padding-left: 4px; }
+  .admin-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .admin-actions .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn-white { min-height: 56px; padding: 0 22px; border-radius: 14px; border: 0; background: #fff; color: var(--green-dark); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-ghost { min-height: 56px; padding: 0 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font-size: 15px; font-weight: 600; }
+  .admin-note { font-size: 13px; opacity: .9; text-align: right; line-height: 1.6; }
+
+  /* 한 해의 주일 막대 */
+  .strip { margin-top: 30px; }
+  .strip-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .strip-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .strip-title b { font-size: 16px; }
+  .strip-title span { font-size: 13px; opacity: .9; }
+  .years { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .years > span { font-size: 13px; opacity: .9; margin-right: 2px; }
+  .years button { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 0; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.16); color: #fff; }
+  .years button.on { background: #fff; color: var(--green-dark); }
+  .cells { height: 36px; display: grid; gap: 3px; align-items: end; }
+  .cell { height: 24px; border: 0; padding: 0; border-radius: 2px; }
+  .cell.full { background: #fff; }
+  .cell.part { background: var(--amber); }
+  .cell.none { background: rgba(255,255,255,.28); }
+  .cell.fut { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+  .cell.now { height: 30px; }
+  .cell.sel { height: 36px; outline: 2px solid #fff; outline-offset: 2px; }
+  .months { display: grid; gap: 3px; margin-top: 6px; }
+  .months span { font-size: 11px; border-left: 1px solid rgba(255,255,255,.3); padding-left: 4px; white-space: nowrap; overflow: hidden; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; opacity: .92; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .months-mob { display: none; justify-content: space-between; font-size: 11px; margin-top: 6px; opacity: .9; }
+
+  /* 본문 */
+  main.wrap { padding-top: 28px; padding-bottom: 48px; }
+  .notice { margin-bottom: 18px; border-radius: 14px; background: #fff; border: 1px solid var(--line); padding: 10px 10px 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+  .notice.good { border-color: #CFE3D9; color: var(--green-dark); line-height: 1.7; padding: 14px 18px; display: block; font-weight: 500; }
+  .notice.good p { margin: 0; }
+  .btn-green { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--green); color: #fff; font-size: 14px; font-weight: 700; }
+  .btn-line { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #CBD5CF; background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; }
+  .intro { margin: 0 0 18px; font-size: 14px; color: var(--muted); line-height: 1.75; }
+  .intro p { margin: 0; }
+  .summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .summary h2 { margin: 0; font-size: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 14px; min-height: 220px; }
+  .card.missing { border-color: #F1DCC4; }
+  .card.drag { border-color: var(--green); box-shadow: 0 0 0 3px rgba(31,111,92,.2); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card-head h3 { margin: 0; font-size: 22px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 5px 11px; white-space: nowrap; }
+  .chip.ok { color: var(--green-dark); background: var(--ok-bg); }
+  .chip.no { color: var(--warn); background: var(--warn-bg); }
+  .filebox { border-radius: 12px; background: var(--soft); padding: 12px 14px; line-height: 1.55; }
+  .filebox b { display: block; font-size: 15px; word-break: break-all; }
+  .filebox span { display: block; font-size: 12px; color: var(--muted); }
+  .card-btns { display: flex; gap: 8px; margin-top: auto; }
+  .card-btns button { min-height: 46px; border-radius: 12px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .b-fill { flex: 1; border: 0; background: var(--green); color: #fff; font-weight: 700 !important; }
+  .b-line { border: 1px solid #CBD5CF; background: #fff; color: var(--ink); padding: 0 14px; }
+  .b-line.grow { flex: 1; }
+  .drop { flex: 1; min-height: 120px; border: 2px dashed #B8C9BF; border-radius: 14px; background: #F7FAF8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--ink); padding: 16px; }
+  .drop b { font-size: 15px; }
+  .drop span { font-size: 12px; color: var(--muted); }
+  .waitbox { flex: 1; border-radius: 12px; background: #FBF7F2; padding: 12px 14px; font-size: 14px; color: #6B4A2A; line-height: 1.6; }
+  .busy { flex: 1; min-height: 120px; border-radius: 14px; background: #F7FAF8; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--green-dark); }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #CFE3D9; border-top-color: var(--green); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loadingyear { padding: 40px 0; text-align: center; color: var(--muted); display: flex; gap: 10px; justify-content: center; align-items: center; }
+
+  /* 휴대폰 */
+  .mob { display: none; }
+  .m-pad { padding: 18px 20px 100px; }
+  .m-label { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .m-depts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+  .m-depts button { min-height: 48px; border-radius: 12px; border: 1px solid #DCE3DE; background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; }
+  .m-depts button.on { border: 2px solid var(--green); background: var(--green); color: #fff; font-weight: 700; }
+  .m-file { width: 100%; min-height: 60px; border: 2px dashed #B8C9BF; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .m-chosen { min-height: 60px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; }
+  .m-chosen span { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .icon-btn { width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+  .m-name { margin-top: 12px; border-radius: 12px; background: #E6ECE8; padding: 12px 14px; }
+  .m-name small { display: block; font-size: 12px; color: var(--muted); }
+  .m-name b { display: block; font-size: 17px; color: var(--green-dark); margin-top: 3px; word-break: break-all; }
+  .m-name b.empty { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .m-submit { margin-top: 14px; width: 100%; min-height: 54px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700; background: var(--green); color: #fff; }
+  .m-submit:disabled { background: #D7DDD9; color: var(--muted); }
+  .m-row { display: flex; align-items: center; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .m-row .t { flex: 1; min-width: 0; }
+  .m-row .t b { display: block; font-size: 16px; }
+  .m-row .t span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill { min-height: 40px; padding: 0 12px; border-radius: 99px; font-size: 13px; font-weight: 700; border: 0; background: var(--green); color: #fff; }
+  .pill.line { background: #fff; border: 1px solid #CBD5CF; color: var(--ink); font-weight: 600; }
+  .dl-round { width: 44px; height: 44px; border-radius: 99px; border: 0; background: var(--green); display: flex; align-items: center; justify-content: center; }
+  .m-note { margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .m-note p { margin: 0; }
+  .m-zip { width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--green); color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .bottomnav { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid var(--line); grid-template-columns: repeat(3, minmax(0, 1fr)); z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
+  .bottomnav button { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .bottomnav button.on { color: var(--green); }
+
+  @media (max-width: 720px) {
+    .desk { display: none !important; }
+    .mob { display: block; }
+    .wrap { padding: 0 16px; }
+    .band .wrap { padding-top: 16px; padding-bottom: 16px; }
+    .topbar { margin-bottom: 6px; }
+    .topbar .topnav { display: none; }
+    .brand { font-size: 14px; opacity: .95; }
+    .kicker { display: none; }
+    .weekbtn { font-size: 24px; }
+    .progress, .admin-actions { display: none; }
+    .subline { display: block; }
+    .strip { margin-top: 12px; }
+    .strip-head { margin-bottom: 8px; }
+    .strip-title span { display: none; }
+    .strip-title b { font-size: 13px; }
+    .years > span { display: none; }
+    .years button { min-height: 32px; font-size: 12px; padding: 0 10px; }
+    .cells { height: 22px; gap: 2px; }
+    .cell { height: 14px; }
+    .cell.now { height: 18px; }
+    .cell.sel { height: 22px; outline-offset: 1px; }
+    .months, .legend { display: none; }
+    .months-mob { display: flex; }
+    .bottomnav { display: grid; }
+    .menu { width: 100%; }
+  }
+
+  /* 미리보기 / 대화상자 */
+  .overlay { position: fixed; inset: 0; background: rgba(14,28,22,.55); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+  .viewer { width: 100%; max-width: 880px; height: min(86vh, 900px); background: #fff; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(16,24,40,.25); }
+  .v-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .v-title { flex: 1 1 200px; min-width: 0; }
+  .v-title b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v-title span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .zoom { display: flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  .zoom button { width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; font-size: 18px; color: var(--ink); }
+  .zoom span { font-size: 13px; font-weight: 700; min-width: 48px; text-align: center; }
+  .lock-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); background: #F4F6F5; border-radius: 99px; padding: 6px 10px; }
+  .v-body { flex: 1; min-height: 0; overflow: auto; background: #E1E7E3; padding: 20px 12px; }
+  .v-pages { margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .v-pages img { width: 100%; height: auto; background: #fff; box-shadow: 0 1px 3px rgba(16,24,40,.15); display: block; }
+  .v-msg { max-width: 420px; margin: 60px auto; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .v-msg p { margin: 0; }
+  .v-msg .spin { margin: 0 auto 14px; }
+  .v-foot { text-align: center; font-size: 12px; color: var(--muted); padding: 10px 0 0; }
+  .dialog { width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 32px 28px; }
+  .dialog h2 { margin: 0 0 8px; font-size: 22px; }
+  .dialog p { margin: 0 0 18px; font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .dialog label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .dialog input, .dialog textarea { width: 100%; min-height: 50px; border: 1.5px solid #D5DCE5; border-radius: 12px; padding: 0 14px; font-size: 16px; }
+  .dialog textarea { min-height: 120px; padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: vertical; }
+  .dialog .err { color: #B42318; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .dialog .acts { display: flex; gap: 8px; margin-top: 14px; }
+  .dialog .acts button { flex: 1; min-height: 50px; border-radius: 12px; font-size: 15px; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: #17231F; color: #fff; padding: 14px 18px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: none; }
+  .toast.show { display: block; }
+  .toast.err { background: #8A2A1C; }
+  @media (max-width: 720px) { .toast { bottom: 88px; } .overlay { padding: 0; } .viewer { height: 100%; max-width: none; border-radius: 0; } .dialog { margin: 16px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileInput" accept=".hwp,.hwpx" class="sr" tabindex="-1" aria-hidden="true">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const BOOT = <?!= boot ?>;
+const RHWP_URL = 'https://cdn.jsdelivr.net/npm/@rhwp/core@0.9.2/rhwp.js';
+const DEPTS = BOOT.depts;
+const TODAY = BOOT.today;
+
+// ---------- 아이콘 ----------
+const I = {
+  left: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  right: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  down: (s) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  lock: (s, c) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
+  check: '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1F6F5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  eye: (c) => `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  dl: (c, s) => `<svg aria-hidden="true" width="${s || 16}" height="${s || 16}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>`,
+  up: (c, s) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>`,
+  list: (c) => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>`,
+  file: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6F5C" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
+  x: (c) => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`
+};
+
+// ---------- 날짜 ----------
+function firstSunday(y) { const dow = new Date(Date.UTC(y, 0, 1)).getUTCDay(); return 1 + ((7 - dow) % 7); }
+function sundayOf(y, w) { return new Date(Date.UTC(y, 0, firstSunday(y) + (w - 1) * 7)); }
+function sundayCount(y) { let n = 0; while (sundayOf(y, n + 1).getUTCFullYear() === y) n++; return n; }
+function pad(n) { return String(n).padStart(2, '0'); }
+function ymdOf(y, w) { const d = sundayOf(y, w); return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`; }
+function mdOf(y, w) { const d = sundayOf(y, w); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; }
+function titleOf(y, w) { return (y !== TODAY.year ? y + '년 ' : '') + mdOf(y, w); }
+function monthSpans(y) { const out = new Array(12).fill(0); for (let w = 1; w <= sundayCount(y); w++) out[sundayOf(y, w).getUTCMonth()]++; return out; }
+function lastWeek(y) { return y === TODAY.year ? TODAY.week : (y < TODAY.year ? sundayCount(y) : 0); }
+function isFuture(y, w) { return y > TODAY.year || (y === TODAY.year && w > TODAY.week); }
+
+// ---------- 상태 ----------
+const S = {
+  view: 'submit', year: TODAY.year, week: TODAY.week, menu: false,
+  recs: {}, years: BOOT.years.filter((y) => y <= TODAY.year), loadingYear: false,
+  busy: {}, tab: 'submit', mDept: null, mFile: null, zipBusy: false, jpgBusy: null, token: null, pick: null
+};
+S.recs[TODAY.year] = indexRecs(BOOT.records);
+try { S.token = sessionStorage.getItem('yb_admin') || null; } catch (e) { S.token = null; }
+
+function indexRecs(list) { const m = {}; (list || []).forEach((r) => { m[r.ymd + '|' + r.dept] = r; }); return m; }
+function rec(y, w, dept) { const m = S.recs[y]; return m ? m[ymdOf(y, w) + '|' + dept] || null : null; }
+function countOf(y, w) { return DEPTS.filter((d) => rec(y, w, d)).length; }
+function missingOf(y, w) { return DEPTS.filter((d) => !rec(y, w, d)); }
+function isNowSel() { return S.year === TODAY.year && S.week === TODAY.week; }
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function call(fn, ...args) {
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+  });
+}
+function errText(e) { return (e && e.message ? e.message : String(e || '')).replace(/^Exception:\s*/, '') || '문제가 생겼어요. 잠시 후 다시 해 주세요.'; }
+let toastTimer = null;
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = 'toast'; }, 4000);
+}
+
+// ---------- 화면 ----------
+function render() {
+  document.getElementById('app').innerHTML = band() + (S.view === 'admin' ? adminMain() : submitMain()) + bottomNav();
+}
+
+function band() {
+  const y = S.year, w = S.week, admin = S.view === 'admin';
+  const last = lastWeek(y), c = countOf(y, w);
+  let kicker;
+  if (admin) kicker = `주차별 취합 · ${w}번째 주일`;
+  else if (isNowSel()) kicker = `이번 주 결석보고서 · ${w}번째 주일`;
+  else kicker = `${y === TODAY.year ? '지난' : y + '년'} 결석보고서 · ${w}번째 주일`;
+  const nav = admin
+    ? `<button data-act="go-submit" title="제출 화면으로 (⌫)">제출 화면</button><button data-act="logout">로그아웃</button>`
+    : `<button class="on" data-act="go-submit">제출하기</button><button data-act="go-admin">${I.lock(14, '#fff')}관리자 모드</button>`;
+  const right = admin ? `
+      <div class="admin-actions">
+        <div class="row">
+          <button class="btn-ghost" data-act="folder">드라이브 폴더 열기</button>
+          <button class="btn-ghost" data-act="jpgall" ${S.jpgBusy ? 'disabled' : ''}>${S.jpgBusy === '*' ? 'JPG 만드는 중…' : '전체 JPG로 받기'}</button>
+          <button class="btn-white" data-act="zip" ${S.zipBusy ? 'disabled' : ''}>${S.zipBusy ? '<span class="spin"></span>묶는 중…' : I.dl('#15503F', 18) + esc(mdOf(y, w)) + ' 전체 다운로드 (ZIP)'}</button>
+        </div>
+        <div class="admin-note"><div>ZIP 파일 이름: 결석보고서 ${ymdOf(y, w)}.zip</div><div>JPG는 한 쪽마다 그림 한 장으로 저장됩니다.</div><div>미제출 부서가 있어도 받을 수 있습니다.</div></div>
+      </div>` : `
+      <div class="progress">
+        <div class="progress-top"><span>제출한 부서</span><b>${c}<span> / 6</span></b></div>
+        <div class="segs">${DEPTS.map((d) => `<div class="seg ${rec(y, w, d) ? 'on' : ''}"></div>`).join('')}</div>
+      </div>`;
+  const miss = 6 - c;
+  const subline = admin ? (miss ? `${c} / 6 부서 제출 · 미제출 ${miss}` : '6 / 6 모두 제출') : `${c} / 6 부서 제출${isNowSel() ? '' : ' · 지난 주일'}`;
+  return `
+  <section class="band ${admin ? 'admin' : ''}"><div class="wrap">
+    <div class="topbar">
+      <div class="brand">영복교회 결석보고서${admin ? `<span class="badge">${I.lock(12, '#fff')}관리자 모드</span>` : ''}</div>
+      <nav class="topnav">${nav}</nav>
+    </div>
+    <div class="hero">
+      <div class="hero-left">
+        <div class="kicker">${kicker}</div>
+        <div class="weeknav">
+          <button class="round" data-act="prev" aria-label="이전 주" ${w <= 1 ? 'disabled' : ''}>${I.left}</button>
+          <button class="weekbtn" data-act="menu" aria-expanded="${S.menu}" aria-label="주일 고르기">${esc(titleOf(y, w))}${I.down(26)}</button>
+          <button class="round" data-act="next" aria-label="다음 주" ${w >= last ? 'disabled' : ''}>${I.right}</button>
+        </div>
+        ${S.menu ? weekMenu() : ''}
+      </div>
+      ${right}
+    </div>
+    <div class="subline">${subline}</div>
+    ${strip()}
+  </div></section>`;
+}
+
+function weekMenu() {
+  const y = S.year, items = [];
+  for (let w = lastWeek(y); w >= 1; w--) {
+    const c = countOf(y, w);
+    items.push(`<button data-act="week" data-w="${w}" class="${w === S.week ? 'on' : ''}"><span>${esc(titleOf(y, w))} 주일${y === TODAY.year && w === TODAY.week ? ' · 이번 주' : ''}</span><span class="cnt ${c === 6 ? 'full' : ''}">${c} / 6</span></button>`);
+  }
+  return `<div class="menu" role="menu"><div class="menu-title">주일을 고르세요</div>${items.join('')}</div>`;
+}
+
+function strip() {
+  const y = S.year, n = sundayCount(y), cur = y === TODAY.year;
+  const cells = [];
+  for (let w = 1; w <= n; w++) {
+    const fut = isFuture(y, w), c = fut ? 0 : countOf(y, w);
+    const kind = fut ? 'fut' : (c === 6 ? 'full' : (c === 0 ? 'none' : 'part'));
+    const cls = ['cell', kind, (cur && w === TODAY.week) ? 'now' : '', w === S.week ? 'sel' : ''].join(' ');
+    const label = `${titleOf(y, w)} 주일 · ${fut ? '다가올 주일' : c + '/6 제출'}`;
+    cells.push(`<button class="${cls}" data-act="week" data-w="${w}" ${fut ? 'disabled' : ''} aria-label="${esc(label)}" title="${esc(label)}"></button>`);
+  }
+  const spans = monthSpans(y).map((k, i) => `<span style="grid-column: span ${k}">${i + 1}월</span>`).join('');
+  const years = S.years.map((yy) => `<button data-act="year" data-y="${yy}" class="${yy === y ? 'on' : ''}" aria-pressed="${yy === y}">${yy}년</button>`).join('');
+  const note = cur ? `${n}주 중 ${TODAY.week}번째 주일 · 올해 남은 주일 ${n - TODAY.week}번` : `${y}년 기록 · ${n}주 모두 지났어요`;
+  return `
+    <div class="strip">
+      <div class="strip-head">
+        <div class="strip-title"><b>${y}년 한 해의 주일</b><span>${note}</span></div>
+        <div class="years"><span>연도별 기록</span>${years}</div>
+      </div>
+      <div class="cells" style="grid-template-columns: repeat(${n}, minmax(0, 1fr))">${cells.join('')}</div>
+      <div class="months" style="grid-template-columns: repeat(${n}, minmax(0, 1fr))">${spans}</div>
+      <div class="months-mob"><span>1월</span><b>${cur ? `${n}주 중 ${TODAY.week}번째 주일` : `${y}년 기록`}</b><span>12월</span></div>
+      <div class="legend">
+        <span><i style="background:#fff"></i>모두 제출</span>
+        <span><i style="background:#F2C48D"></i>일부 제출</span>
+        <span><i style="background:rgba(255,255,255,.28)"></i>제출 없음</span>
+        <span><i style="box-shadow: inset 0 0 0 1px rgba(255,255,255,.5)"></i>다가올 주일</span>
+        <span>막대를 누르면 그 주를 볼 수 있어요</span>
+      </div>
+    </div>`;
+}
+
+function notices() {
+  let out = '';
+  if (isNowSel() && TODAY.week <= 2 && S.years.length > 1) {
+    out += `<div class="notice good"><p><b>새해가 시작되어 막대가 새로 시작됩니다.</b></p><p>지난해 기록은 오른쪽 위 "연도별 기록"에서 볼 수 있어요.</p></div>`;
+  }
+  if (!isNowSel()) {
+    out += `<div class="notice"><span>${S.year === TODAY.year ? '지난 주일 기록을 보고 있어요.' : S.year + '년 기록을 보고 있어요.'}</span><button class="btn-green" data-act="back" title="이번 주로 돌아가기 (⌫)">이번 주로 돌아가기</button></div>`;
+  }
+  return out;
+}
+
+function loadingBlock() { return `<div class="loadingyear"><span class="spin"></span>${S.year}년 기록을 불러오는 중…</div>`; }
+
+function submitMain() {
+  const y = S.year, w = S.week, ymd = ymdOf(y, w);
+  if (S.loadingYear) return `<main class="wrap">${loadingBlock()}</main>`;
+  const cards = DEPTS.map((d) => {
+    const r = rec(y, w, d);
+    const head = `<div class="card-head"><h3>${d}</h3>${r ? `<span class="chip ok">${I.check}제출 완료</span>` : '<span class="chip no">미제출</span>'}</div>`;
+    let body;
+    if (S.busy[d]) body = `<div class="busy"><span class="spin"></span>올리는 중…</div>`;
+    else if (r) body = `
+      <div class="filebox"><b>${esc(r.saved)}</b><span>${esc(r.at)}</span></div>
+      <div class="card-btns">
+        <button class="b-fill" data-act="preview" data-dept="${d}">${I.eye('#fff')}미리보기</button>
+        <button class="b-line" data-act="upload" data-dept="${d}">다시 올리기</button>
+      </div>`;
+    else body = `<button class="drop" data-act="upload" data-dept="${d}">${I.up('#1F6F5C', 26)}<b>한글 파일 올리기</b><span>끌어다 놓거나 눌러서 선택</span></button>`;
+    return `<div class="card" data-drop="${d}">${head}${body}</div>`;
+  }).join('');
+
+  const desk = `
+    <div class="desk">
+      ${notices()}
+      <div class="intro">
+        <p>내 부서 카드에 파일을 올리면 끝입니다.</p>
+        <p>파일 이름은 "부서이름 연도+일자"로 자동으로 바뀝니다. (예: 영아부 ${ymd})</p>
+        <p>제출된 파일은 미리보기만 됩니다.</p>
+      </div>
+      <div class="cards">${cards}</div>
+    </div>`;
+
+  let mob;
+  if (S.tab === 'status') {
+    mob = DEPTS.map((d) => {
+      const r = rec(y, w, d);
+      return `<div class="m-row"><div class="t"><b>${d}</b><span>${r ? esc(r.at) : '아직 올라오지 않았어요'}</span></div>${r
+        ? `<span class="chip ok">제출</span><button class="pill" data-act="preview" data-dept="${d}">미리보기</button>`
+        : '<span class="chip no">미제출</span>'}</div>`;
+    }).join('') + `<div class="m-note"><p>제출된 파일은 미리보기만 됩니다.</p><p>다운로드는 관리자 모드에서 할 수 있어요.</p></div>`;
+  } else {
+    const depts = DEPTS.map((d) => `<button data-act="mdept" data-dept="${d}" class="${S.mDept === d ? 'on' : ''}" aria-pressed="${S.mDept === d}">${d}</button>`).join('');
+    const ext = S.mFile && /\.hwpx$/i.test(S.mFile.name) ? 'hwpx' : 'hwp';
+    const busy = S.mDept && S.busy[S.mDept];
+    const ready = S.mDept && S.mFile && !busy;
+    const already = S.mDept && rec(y, w, S.mDept);
+    mob = `
+      <div class="m-label">부서</div>
+      <div class="m-depts">${depts}</div>
+      <div class="m-label">파일</div>
+      ${S.mFile
+        ? `<div class="m-chosen">${I.file}<span>${esc(S.mFile.name)}</span><button class="icon-btn" data-act="mclear" aria-label="파일 지우기">${I.x('#4D5A55')}</button></div>`
+        : `<button class="m-file" data-act="mfile">${I.up('#1F6F5C', 22)}한글 파일 선택</button>`}
+      <div class="m-name"><small>저장될 파일 이름</small>${S.mDept ? `<b>${S.mDept} ${ymd}.${ext}</b>` : '<b class="empty">부서를 선택하면 표시됩니다</b>'}</div>
+      ${already ? '<div class="m-note"><p>이 부서는 이미 제출했어요.</p><p>다시 올리면 새 파일로 바뀝니다.</p></div>' : ''}
+      <button class="m-submit" data-act="msubmit" ${ready ? '' : 'disabled'}>${busy ? '올리는 중…' : '제출하기'}</button>`;
+  }
+  return `<main class="wrap">${desk}<div class="mob"><div style="padding: 18px 4px 100px">${!isNowSel() ? `<div class="notice" style="margin-bottom:14px"><span>${S.year === TODAY.year ? '지난 주일을 보고 있어요.' : S.year + '년 기록이에요.'}</span><button class="btn-green" data-act="back">이번 주로</button></div>` : ''}${mob}</div></div></main>`;
+}
+
+function adminMain() {
+  const y = S.year, w = S.week;
+  if (S.loadingYear) return `<main class="wrap">${loadingBlock()}</main>`;
+  const miss = missingOf(y, w), c = 6 - miss.length;
+  const cards = DEPTS.map((d) => {
+    const r = rec(y, w, d);
+    if (r) return `
+      <div class="card">
+        <div class="card-head"><h3>${d}</h3><span class="chip ok">제출 완료</span></div>
+        <div class="filebox"><b>${esc(r.saved)}</b><span>원래 이름: ${esc(r.orig)}</span><span>${esc(r.at)}</span></div>
+        <div class="card-btns">
+          <button class="b-line grow" data-act="preview" data-dept="${d}">${I.eye('#17231F')}미리보기</button>
+          <button class="b-fill" data-act="dl" data-dept="${d}">${I.dl('#fff')}한글</button>
+          <button class="b-fill" data-act="jpg" data-dept="${d}" ${S.jpgBusy ? 'disabled' : ''}>${S.jpgBusy === d ? '만드는 중…' : I.dl('#fff') + 'JPG'}</button>
+        </div>
+      </div>`;
+    return `
+      <div class="card missing">
+        <div class="card-head"><h3>${d}</h3><span class="chip no">미제출</span></div>
+        <div class="waitbox">아직 파일이 올라오지 않았습니다.</div>
+        <div class="card-btns"><button class="b-line grow" data-act="copy">안내 문구 복사</button></div>
+      </div>`;
+  }).join('');
+  const desk = `
+    <div class="desk">
+      <div class="summary">
+        <h2>${miss.length ? `${c} / 6 제출 · 미제출 ${miss.join(', ')}` : '6 / 6 모두 제출'}</h2>
+        ${!isNowSel() ? '<button class="btn-line" data-act="back" title="이번 주로 돌아가기 (⌫)">이번 주로 돌아가기</button>' : ''}
+      </div>
+      <div class="cards">${cards}</div>
+    </div>`;
+  const rows = DEPTS.map((d) => {
+    const r = rec(y, w, d);
+    return `<div class="m-row"><div class="t"><b>${d}</b><span>${r ? esc(r.saved) + ' · ' + esc(r.at) : '아직 올라오지 않았어요'}</span></div>${r
+      ? `<button class="pill line" data-act="preview" data-dept="${d}">미리보기</button><button class="pill" data-act="jpg" data-dept="${d}" ${S.jpgBusy ? 'disabled' : ''}>${S.jpgBusy === d ? '…' : 'JPG'}</button><button class="dl-round" data-act="dl" data-dept="${d}" aria-label="${d} 한글 파일 받기">${I.dl('#fff', 18)}</button>`
+      : '<span class="chip no">미제출</span>'}</div>`;
+  }).join('');
+  const mob = `
+    <div class="mob"><div style="padding: 16px 4px 100px">
+      <button class="m-zip" data-act="zip" ${S.zipBusy ? 'disabled' : ''}>${S.zipBusy ? '묶는 중…' : I.dl('#fff', 18) + esc(mdOf(y, w)) + ' 전체 다운로드'}</button>
+      <button class="pill line" data-act="jpgall" style="width:100%;margin-top:10px;min-height:48px" ${S.jpgBusy ? 'disabled' : ''}>${S.jpgBusy === '*' ? 'JPG 만드는 중…' : '전체 JPG로 받기'}</button>
+      <div class="m-note" style="text-align:center"><p>결석보고서 ${ymdOf(y, w)}.zip</p><p>미제출 부서가 있어도 받을 수 있습니다.</p></div>
+      ${miss.length ? '<button class="pill line" data-act="copy" style="width:100%;margin-top:10px">미제출 안내 문구 복사</button>' : ''}
+      ${rows}
+      <button class="pill line" data-act="logout" style="width:100%;margin-top:16px">관리자 모드 나가기</button>
+    </div></div>`;
+  return `<main class="wrap">${desk}${mob}</main>`;
+}
+
+function bottomNav() {
+  const admin = S.view === 'admin';
+  return `<nav class="bottomnav">
+    <button data-act="tab" data-tab="submit" class="${!admin && S.tab === 'submit' ? 'on' : ''}">${I.up('currentColor', 22)}제출하기</button>
+    <button data-act="tab" data-tab="status" class="${!admin && S.tab === 'status' ? 'on' : ''}">${I.list('currentColor')}제출 현황</button>
+    <button data-act="go-admin" class="${admin ? 'on' : ''}">${I.lock(22, 'currentColor')}관리자 모드</button>
+  </nav>`;
+}
+
+// ---------- 동작 ----------
+async function setYear(y) {
+  S.menu = false;
+  S.year = y;
+  S.week = y === TODAY.year ? TODAY.week : lastWeek(y);
+  if (!S.recs[y]) {
+    S.loadingYear = true; render();
+    try { const res = await call('getYear', y); S.recs[y] = indexRecs(res.records); }
+    catch (e) { toast(errText(e), true); S.year = TODAY.year; S.week = TODAY.week; }
+    S.loadingYear = false;
+  }
+  render();
+}
+function setWeek(w) { S.week = Math.max(1, Math.min(lastWeek(S.year), w)); S.menu = false; render(); }
+
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(',')[1] || '');
+    fr.onerror = () => reject(new Error('파일을 읽지 못했어요.'));
+    fr.readAsDataURL(file);
+  });
+}
+
+async function doUpload(dept, file) {
+  if (!file) return;
+  if (!/\.(hwp|hwpx)$/i.test(file.name)) { toast('한글 파일(.hwp, .hwpx)만 올릴 수 있어요.', true); return; }
+  if (file.size > BOOT.maxFileMb * 1024 * 1024) { toast(`${BOOT.maxFileMb}MB보다 큰 파일은 올릴 수 없어요.`, true); return; }
+  const y = S.year, ymd = ymdOf(y, S.week);
+  S.busy[dept] = true; render();
+  try {
+    const data = await readBase64(file);
+    const r = await call('upload', { ymd, dept, name: file.name, data });
+    (S.recs[y] = S.recs[y] || {})[r.ymd + '|' + r.dept] = r;
+    if (!S.years.includes(y)) { S.years.push(y); S.years.sort(); }
+    if (S.mDept === dept) S.mFile = null;
+    toast(`${dept} 파일이 "${r.saved}"(으)로 제출되었습니다.`);
+  } catch (e) {
+    toast(errText(e), true);
+  } finally {
+    delete S.busy[dept]; render();
+  }
+}
+
+function pickFile(mode, dept) {
+  S.pick = { mode, dept };
+  const input = document.getElementById('fileInput');
+  input.value = '';
+  input.click();
+}
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  const p = S.pick; S.pick = null;
+  if (!f || !p) return;
+  if (p.mode === 'card') doUpload(p.dept, f);
+  else { S.mFile = f; render(); }
+});
+
+// 끌어다 놓기 (컴퓨터)
+document.addEventListener('dragover', (e) => {
+  const card = e.target.closest && e.target.closest('[data-drop]');
+  if (!card || S.view !== 'submit') return;
+  e.preventDefault();
+  document.querySelectorAll('.card.drag').forEach((c) => c !== card && c.classList.remove('drag'));
+  card.classList.add('drag');
+});
+document.addEventListener('dragleave', (e) => {
+  const card = e.target.closest && e.target.closest('[data-drop]');
+  if (card && !card.contains(e.relatedTarget)) card.classList.remove('drag');
+});
+document.addEventListener('drop', (e) => {
+  const card = e.target.closest && e.target.closest('[data-drop]');
+  if (!card) return;
+  e.preventDefault();
+  card.classList.remove('drag');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) doUpload(card.getAttribute('data-drop'), f);
+});
+
+// ---------- 관리자 ----------
+function saveToken(t) { S.token = t; try { t ? sessionStorage.setItem('yb_admin', t) : sessionStorage.removeItem('yb_admin'); } catch (e) {} }
+async function goAdmin() {
+  if (S.token) {
+    try { if (await call('adminCheck', S.token)) { S.view = 'admin'; S.menu = false; render(); return; } } catch (e) {}
+    saveToken(null);
+  }
+  showLogin();
+}
+function showLogin() {
+  document.getElementById('layer').innerHTML = `
+    <div class="overlay" data-act="layer-bg">
+      <form class="dialog" id="loginForm">
+        <h2>관리자 모드</h2>
+        <p>파일 다운로드와 전체 취합은 관리자 모드에서만 할 수 있습니다.</p>
+        <label for="pw">관리자 비밀번호</label>
+        <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호">
+        <div class="err" id="loginErr"></div>
+        <div class="acts">
+          <button type="button" class="btn-line" data-act="layer-close">취소</button>
+          <button type="submit" class="btn-green" id="loginBtn">들어가기</button>
+        </div>
+      </form>
+    </div>`;
+  const pw = document.getElementById('pw');
+  pw.focus();
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = '확인 중…';
+    try {
+      const t = await call('adminLogin', pw.value);
+      saveToken(t); closeLayer(); S.view = 'admin'; S.menu = false; render();
+    } catch (err) {
+      document.getElementById('loginErr').textContent = errText(err);
+      btn.disabled = false; btn.textContent = '들어가기';
+    }
+  });
+}
+function adminFail(e) {
+  const m = errText(e);
+  if (m.indexOf('관리자 모드가 끝났습니다') >= 0) { saveToken(null); S.view = 'submit'; render(); showLogin(); }
+  toast(m, true);
+}
+function saveBase64(name, b64, type) {
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  saveBlob(name, new Blob([arr], { type: type || 'application/octet-stream' }));
+}
+function saveBlob(name, blob) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+}
+async function downloadOne(dept) {
+  try { const f = await call('adminDownload', S.token, ymdOf(S.year, S.week), dept); saveBase64(f.name, f.data); }
+  catch (e) { adminFail(e); }
+}
+async function downloadZip() {
+  const ymd = ymdOf(S.year, S.week);
+  S.zipBusy = true; render();
+  try {
+    const files = await call('adminWeekFiles', S.token, ymd);
+    if (!files.length) { toast('이 주일에 올라온 파일이 없어요.', true); return; }
+    const zip = new JSZip();
+    files.forEach((f) => zip.file(f.name, f.data, { base64: true }));
+    saveBlob(`결석보고서 ${ymd}.zip`, await zip.generateAsync({ type: 'blob' }));
+  } catch (e) { adminFail(e); }
+  finally { S.zipBusy = false; render(); }
+}
+// ---------- JPG로 받기 ----------
+function b64ToBytes(b64) { const bin = atob(b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return arr; }
+function svgSize(svg) {
+  const head = (svg.match(/<svg\b[^>]*>/) || [''])[0];
+  const num = (k) => { const m = head.match(new RegExp('\\s' + k + '="([\\d.]+)(px)?"')); return m ? parseFloat(m[1]) : 0; };
+  let w = num('width'), h = num('height');
+  if (!w || !h) { const vb = head.match(/viewBox="[\d.\-]+[ ,]+[\d.\-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"/); if (vb) { w = parseFloat(vb[1]); h = parseFloat(vb[2]); } }
+  return { w, h };
+}
+function svgToJpg(svg) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const img = new Image();
+    img.onload = () => {
+      let { w, h } = svgSize(svg);
+      if (!w || !h) { w = img.naturalWidth || 794; h = img.naturalHeight || 1123; }
+      const scale = Math.min(2, 4000 / Math.max(w, h));
+      const c = document.createElement('canvas');
+      c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error('그림으로 바꾸지 못했어요.'))), 'image/jpeg', 0.92);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('그림으로 바꾸지 못했어요.')); };
+    img.src = url;
+  });
+}
+async function hwpToJpgs(b64, baseName) {
+  const m = await loadRhwp();
+  const doc = new m.HwpDocument(b64ToBytes(b64));
+  const out = [];
+  try {
+    const n = Math.min(doc.pageCount(), 30);
+    for (let i = 0; i < n; i++) {
+      const blob = await svgToJpg(doc.renderPageSvg(i));
+      out.push({ name: n === 1 ? `${baseName}.jpg` : `${baseName}-${i + 1}.jpg`, blob });
+    }
+  } finally { if (doc.free) doc.free(); }
+  if (!out.length) throw new Error('빈 문서입니다.');
+  return out;
+}
+function baseOf(name) { return String(name).replace(/\.[^.]+$/, ''); }
+async function downloadJpg(dept) {
+  if (S.jpgBusy) return;
+  S.jpgBusy = dept; render();
+  try {
+    const f = await call('adminDownload', S.token, ymdOf(S.year, S.week), dept);
+    const base = baseOf(f.name);
+    const list = await hwpToJpgs(f.data, base);
+    if (list.length === 1) saveBlob(list[0].name, list[0].blob);
+    else {
+      const zip = new JSZip();
+      list.forEach((x) => zip.file(x.name, x.blob));
+      saveBlob(`${base} JPG.zip`, await zip.generateAsync({ type: 'blob' }));
+      toast(`${list.length}쪽이라 JPG ${list.length}장을 ZIP으로 묶었어요.`);
+    }
+  } catch (e) {
+    if (errText(e).indexOf('관리자 모드가 끝났습니다') >= 0) adminFail(e);
+    else toast('JPG로 바꾸지 못했어요. 한글 파일로 받아 주세요.', true);
+    console.log('jpg error', e);
+  } finally { S.jpgBusy = null; render(); }
+}
+async function downloadJpgAll() {
+  if (S.jpgBusy) return;
+  const ymd = ymdOf(S.year, S.week);
+  S.jpgBusy = '*'; render();
+  try {
+    const files = await call('adminWeekFiles', S.token, ymd);
+    if (!files.length) { toast('이 주일에 올라온 파일이 없어요.', true); return; }
+    const zip = new JSZip();
+    const failed = [];
+    for (const f of files) {
+      try { (await hwpToJpgs(f.data, baseOf(f.name))).forEach((x) => zip.file(x.name, x.blob)); }
+      catch (e) { failed.push(baseOf(f.name)); console.log('jpg error', f.name, e); }
+    }
+    if (failed.length === files.length) { toast('JPG로 바꾸지 못했어요. 한글 파일로 받아 주세요.', true); return; }
+    saveBlob(`결석보고서 ${ymd} JPG.zip`, await zip.generateAsync({ type: 'blob' }));
+    if (failed.length) toast(`JPG로 바꾸지 못한 파일: ${failed.join(', ')}`, true);
+  } catch (e) { adminFail(e); }
+  finally { S.jpgBusy = null; render(); }
+}
+async function openFolder() {
+  try { window.open(await call('adminFolderUrl', S.token, ymdOf(S.year, S.week)), '_blank'); }
+  catch (e) { adminFail(e); }
+}
+async function copyReminder() {
+  const miss = missingOf(S.year, S.week);
+  if (!miss.length) { toast('모든 부서가 제출했어요.'); return; }
+  const text = `[결석보고서] ${titleOf(S.year, S.week)} 주일 결석보고서가 아직 올라오지 않은 부서: ${miss.join(', ')}\n확인 후 올려 주세요. 감사합니다.${BOOT.appUrl ? '\n' + BOOT.appUrl : ''}`;
+  try { await navigator.clipboard.writeText(text); toast('안내 문구를 복사했어요. 단톡방에 붙여 넣으세요.'); }
+  catch (e) {
+    document.getElementById('layer').innerHTML = `
+      <div class="overlay" data-act="layer-bg"><div class="dialog">
+        <h2>안내 문구</h2><p>아래 글을 길게 눌러 복사해 주세요.</p>
+        <textarea readonly id="copyText">${esc(text)}</textarea>
+        <div class="acts"><button class="btn-green" data-act="layer-close">닫기</button></div>
+      </div></div>`;
+    const ta = document.getElementById('copyText'); ta.focus(); ta.select();
+  }
+}
+
+// ---------- 미리보기 ----------
+let rhwpPromise = null;
+function loadRhwp() {
+  if (!rhwpPromise) {
+    rhwpPromise = (async () => {
+      let ctx = null, last = '';
+      globalThis.measureTextWidth = (font, text) => {
+        if (!ctx) ctx = document.createElement('canvas').getContext('2d');
+        if (font !== last) { ctx.font = font; last = font; }
+        return ctx.measureText(text).width;
+      };
+      const m = await import(RHWP_URL);
+      await m.default();
+      return m;
+    })().catch((e) => { rhwpPromise = null; throw e; });
+  }
+  return rhwpPromise;
+}
+const V = { zoom: 1, urls: [], dept: null };
+function viewerShell(name, inner) {
+  const admin = S.view === 'admin';
+  return `
+    <div class="overlay" data-act="layer-bg">
+      <div class="viewer" role="dialog" aria-label="미리보기">
+        <div class="v-bar">
+          ${I.file}
+          <div class="v-title"><b>${esc(name)}</b><span>미리보기 전용 · 파일이 기기에 저장되지 않습니다</span></div>
+          <div class="zoom"><button data-act="zoom-out" aria-label="축소">−</button><span id="zoomTxt">${Math.round(V.zoom * 100)}%</span><button data-act="zoom-in" aria-label="확대">+</button></div>
+          ${admin ? `<button class="btn-green" data-act="vdl">${I.dl('#fff')} 한글</button><button class="btn-green" data-act="vjpg">${I.dl('#fff')} JPG</button>` : `<span class="lock-note">${I.lock(13, '#4D5A55')}다운로드는 관리자 모드에서</span>`}
+          <button class="icon-btn" data-act="layer-close" aria-label="닫기">${I.x('#17231F')}</button>
+        </div>
+        <div class="v-body" id="vBody">${inner}</div>
+      </div>
+    </div>`;
+}
+async function openViewer(dept) {
+  const r = rec(S.year, S.week, dept);
+  if (!r) return;
+  V.zoom = 1; V.dept = dept;
+  const layer = document.getElementById('layer');
+  layer.innerHTML = viewerShell(r.saved, `<div class="v-msg"><div class="spin"></div><p>파일을 여는 중이에요.</p><p>처음 열 때는 뷰어를 불러오느라 시간이 조금 걸려요.</p></div>`);
+  try {
+    const [file, m] = await Promise.all([call('getPreview', r.ymd, dept), loadRhwp()]);
+    if (V.dept !== dept || !document.getElementById('vBody')) return;
+    const bin = atob(file.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const doc = new m.HwpDocument(bytes);
+    const total = doc.pageCount(), n = Math.min(total, 30);
+    clearUrls();
+    const imgs = [];
+    for (let i = 0; i < n; i++) {
+      const url = URL.createObjectURL(new Blob([doc.renderPageSvg(i)], { type: 'image/svg+xml' }));
+      V.urls.push(url);
+      imgs.push(`<img src="${url}" alt="${i + 1}쪽">`);
+    }
+    if (doc.free) doc.free();
+    document.getElementById('vBody').innerHTML = `<div class="v-pages" id="vPages" style="max-width:${820 * V.zoom}px">${imgs.join('')}</div><div class="v-foot">${total}쪽${total > n ? ` 중 ${n}쪽까지 표시` : ''}</div>`;
+  } catch (e) {
+    const b = document.getElementById('vBody');
+    if (b) b.innerHTML = `<div class="v-msg"><p><b>이 파일은 미리보기를 만들 수 없어요.</b></p><p>${S.view === 'admin' ? '다운로드해서 한글 프로그램으로 확인해 주세요.' : '관리자 모드에서 내려받아 확인할 수 있어요.'}</p></div>`;
+    console.log('preview error', e);
+  }
+}
+function setZoom(z) {
+  V.zoom = Math.max(0.5, Math.min(2.5, Math.round(z * 10) / 10));
+  const p = document.getElementById('vPages'); if (p) p.style.maxWidth = (820 * V.zoom) + 'px';
+  const t = document.getElementById('zoomTxt'); if (t) t.textContent = Math.round(V.zoom * 100) + '%';
+}
+function clearUrls() { V.urls.forEach((u) => URL.revokeObjectURL(u)); V.urls = []; }
+function closeLayer() { clearUrls(); V.dept = null; document.getElementById('layer').innerHTML = ''; }
+
+// ---------- 클릭 ----------
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (S.menu && !(el && (el.dataset.act === 'menu' || el.closest('.menu')))) { S.menu = false; render(); if (!el) return; }
+  if (!el) return;
+  const act = el.dataset.act, dept = el.dataset.dept;
+  switch (act) {
+    case 'prev': setWeek(S.week - 1); break;
+    case 'next': setWeek(S.week + 1); break;
+    case 'menu': S.menu = !S.menu; render(); break;
+    case 'week': setWeek(Number(el.dataset.w)); break;
+    case 'year': setYear(Number(el.dataset.y)); break;
+    case 'back': S.menu = false; if (S.year !== TODAY.year) setYear(TODAY.year); else setWeek(TODAY.week); break;
+    case 'upload': pickFile('card', dept); break;
+    case 'preview': openViewer(dept); break;
+    case 'go-admin': goAdmin(); break;
+    case 'go-submit': S.view = 'submit'; S.menu = false; render(); break;
+    case 'logout': call('adminLogout', S.token).catch(() => {}); saveToken(null); S.view = 'submit'; render(); toast('관리자 모드를 나왔어요.'); break;
+    case 'dl': downloadOne(dept); break;
+    case 'zip': downloadZip(); break;
+    case 'jpg': downloadJpg(dept); break;
+    case 'jpgall': downloadJpgAll(); break;
+    case 'vjpg': if (V.dept) downloadJpg(V.dept); break;
+    case 'folder': openFolder(); break;
+    case 'copy': copyReminder(); break;
+    case 'tab': S.view = 'submit'; S.tab = el.dataset.tab; render(); break;
+    case 'mdept': S.mDept = dept; render(); break;
+    case 'mfile': pickFile('mobile'); break;
+    case 'mclear': S.mFile = null; render(); break;
+    case 'msubmit': if (S.mDept && S.mFile) doUpload(S.mDept, S.mFile); break;
+    case 'zoom-in': setZoom(V.zoom + 0.2); break;
+    case 'zoom-out': setZoom(V.zoom - 0.2); break;
+    case 'vdl': if (V.dept) downloadOne(V.dept); break;
+    case 'layer-close': closeLayer(); break;
+    case 'layer-bg': if (e.target === el) closeLayer(); break;
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (document.getElementById('layer').innerHTML) closeLayer(); else if (S.menu) { S.menu = false; render(); } return; }
+  // ⌫(또는 ⌘[) = 뒤로: 관리자 모드 → 제출 화면, 지난 주 → 이번 주. 글 칸 · 한글 조합 중 · 떠 있는 창이 있으면 건드리지 않아요.
+  const back = (e.key === 'Backspace' && !e.metaKey && !e.ctrlKey) || (e.key === '[' && (e.metaKey || e.ctrlKey));
+  if (!back || e.isComposing) return;
+  const t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  if (document.getElementById('layer').innerHTML || S.menu) return;
+  if (S.view === 'admin') { e.preventDefault(); S.view = 'submit'; render(); }
+  else if (!isNowSel()) { e.preventDefault(); if (S.year !== TODAY.year) setYear(TODAY.year); else setWeek(TODAY.week); }
+});
+
+render();
+</script>
+</body>
+</html>
