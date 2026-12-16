@@ -33,3 +33,10 @@
 
 ## 기록
 - 2026-12-16 v1.0.0 처음 만듦(맥 · 윈도우). 공통 기능: 날짜 바뀌면 새로고침, 하나만 실행, 창 위치 기억, 진단 정보.
+  빌드 서버 시험: 맥(macOS 26, arm64) build=ok smoke=ok — 실제 웹앱 열림(제목 "영복교회 결석보고서"), download=ok, launch · reopen · quit · after-force-quit · update-relaunch 모두 ok.
+  윈도우 build=ok smoke=ok(실제 웹앱 열림). 화면 캡처로 여는 중 · 끊김 · 앱 정보가 확정 시안과 같은지 확인.
+  내려받기: download/YoungBokC.zip(맥, 약 0.6MB), download/YoungBokC-Windows.zip(약 0.7MB).
+- 2026-12-16 웹앱 Index.html: ⌫(⌘[) 뒤로 = 관리자 모드 → 제출 화면, 지난 주 → 이번 주 (글 칸 · 떠 있는 창에서는 안 함). 사용자가 Apps Script 에 다시 붙여 넣어야 반영.
+
+## 할 일
+- [ ] 실제 사용자 맥 · PC 에서 처음 실행(보호 창), 관리자 모드 다운로드(한글 · JPG · ZIP)가 앱 창에서도 되는지 확인
